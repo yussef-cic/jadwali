@@ -60,7 +60,6 @@
     html[lang="en"] body { font-family: var(--font-en); }
     .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
-    /* App Shell */
     .app {
       width: 100%;
       max-width: 1180px;
@@ -68,7 +67,6 @@
       padding: calc(14px + env(safe-area-inset-top)) 14px calc(32px + env(safe-area-inset-bottom));
     }
 
-    /* Header */
     .header {
       display: flex;
       align-items: center;
@@ -111,9 +109,10 @@
       border-radius: 50%;
       background: var(--text-dim);
       flex-shrink: 0;
-      transition: background 0.3s;
+      transition: background 0.3s, box-shadow 0.3s;
     }
-    .sync-dot.synced { background: var(--study); box-shadow: 0 0 8px rgba(52, 211, 153, 0.5); }
+    .sync-dot.synced { background: var(--study); box-shadow: 0 0 8px rgba(52, 211, 153, 0.55); }
+    .sync-dot.live { background: var(--study); box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.22); }
     .sync-dot.syncing { background: var(--play); }
     .sync-dot.error { background: var(--danger); }
 
@@ -148,9 +147,6 @@
     .pill-btn.accent { color: var(--study); border-color: rgba(52, 211, 153, 0.25); background: rgba(52, 211, 153, 0.06); }
     .pill-btn svg { width: 14px; height: 14px; stroke-width: 1.9; flex-shrink: 0; }
 
-    /* Responsive Workspace Grid:
-       PC: 2 Columns (Sidebar cards on start, Main schedule spanning right)
-       Mobile: 1 Column (Sleep -> Schedule -> Study -> Habits) with minmax(0, 1fr) so NOTHING overflows */
     .workspace {
       display: grid;
       width: 100%;
@@ -217,7 +213,6 @@
     }
     html[lang="ar"] .card-title { text-transform: none; letter-spacing: 0; font-size: 0.84rem; }
 
-    /* Sleep Control Card */
     .sleep-row {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -329,7 +324,6 @@
     }
     .step-btn:hover { background: var(--surface-hover); }
 
-    /* Study Tracker Card */
     .study-summary {
       display: flex;
       align-items: baseline;
@@ -397,7 +391,6 @@
     .mini-btn:hover { background: var(--surface-hover); }
     .mini-btn.primary { background: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.35); color: var(--study); }
 
-    /* Habits Card */
     .habits-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -442,7 +435,6 @@
       color: var(--play);
     }
 
-    /* Main Column */
     .main-col {
       display: flex;
       flex-direction: column;
@@ -484,7 +476,6 @@
       color: var(--text);
     }
 
-    /* All 7 days fit cleanly in 1 row with minmax(0, 1fr) */
     .days-strip {
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -530,7 +521,6 @@
     .day-type-dot.free { background: var(--study); }
     .day-btn.active .day-type-dot { background: var(--bg); opacity: 0.85; }
 
-    /* Day Header Bar */
     .day-toolbar {
       display: flex;
       align-items: center;
@@ -546,7 +536,6 @@
     .day-info h2 { font-size: 1rem; font-weight: 600; }
     .day-sub { font-size: 0.76rem; color: var(--text-muted); }
 
-    /* Timeline Blocks */
     .blocks-list {
       display: flex;
       flex-direction: column;
@@ -720,7 +709,6 @@
     }
     .add-block-btn:hover { background: var(--surface); color: var(--text); }
 
-    /* Stats View */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -788,7 +776,6 @@
     .bar-val { font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-muted); }
     .bar-lbl { font-size: 0.7rem; color: var(--text-muted); white-space: nowrap; }
 
-    /* Modals & Focus Overlay */
     .overlay {
       position: fixed;
       inset: 0;
@@ -817,6 +804,23 @@
     }
     .modal-head { display: flex; align-items: center; justify-content: space-between; }
     .modal-title { font-size: 0.98rem; font-weight: 600; }
+
+    .sync-status-banner {
+      font-size: 0.78rem;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sync-status-banner.live {
+      color: var(--study);
+      border-color: rgba(52, 211, 153, 0.28);
+      background: rgba(52, 211, 153, 0.06);
+    }
 
     .field { display: flex; flex-direction: column; gap: 5px; }
     .field label { font-size: 0.76rem; color: var(--text-muted); }
@@ -849,7 +853,6 @@
     .btn.primary { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
     .btn.danger { color: var(--danger); border-color: rgba(248, 113, 113, 0.3); background: rgba(248, 113, 113, 0.08); }
 
-    /* Fullscreen Focus Mode */
     .focus-overlay {
       position: fixed;
       inset: 0;
@@ -939,7 +942,6 @@
     </header>
 
     <div class="workspace">
-      <!-- Sleep Shift Engine -->
       <section class="card card-sleep">
         <div class="card-head">
           <span class="card-title" data-i18n="sleepEngine">ميعاد النوم والانطلاق</span>
@@ -974,7 +976,6 @@
         </div>
       </section>
 
-      <!-- Main Column (Days + Schedule / Stats) -->
       <main class="main-col">
         <div class="top-controls">
           <div class="seg-tabs">
@@ -986,7 +987,6 @@
 
         <div class="days-strip" id="daysStrip"></div>
 
-        <!-- Schedule View -->
         <div id="scheduleView">
           <div class="day-toolbar" style="margin-bottom: 10px;">
             <div class="day-info">
@@ -1003,7 +1003,6 @@
           </button>
         </div>
 
-        <!-- Stats View -->
         <div id="statsView" class="hidden">
           <div class="stats-grid" style="margin-bottom: 12px;">
             <div class="stat-card">
@@ -1029,7 +1028,6 @@
         </div>
       </main>
 
-      <!-- Study Time Tracker -->
       <section class="card card-study">
         <div class="card-head">
           <span class="card-title" data-i18n="studyTracker">وقت المذاكرة اليوم</span>
@@ -1054,7 +1052,6 @@
         </div>
       </section>
 
-      <!-- Daily Habits & Streak -->
       <section class="card card-habits">
         <div class="card-head">
           <span class="card-title" data-i18n="dailyHabits">الالتزام اليومي</span>
@@ -1123,8 +1120,13 @@
         <button class="icon-btn" id="closeSyncModal">&times;</button>
       </div>
 
+      <div class="sync-status-banner" id="syncStatusBanner">
+        <span class="sync-dot" id="modalSyncDot"></span>
+        <span id="syncStatusText"></span>
+      </div>
+
       <div class="field">
-        <label data-i18n="cloudSyncLabel">مزامنة سحابية أوتوماتيكية (اختياري - رابط Firebase Realtime DB)</label>
+        <label data-i18n="cloudSyncLabel">مزامنة سحابية أوتوماتيكية (رابط Firebase Realtime DB)</label>
         <input type="url" id="cloudUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com" dir="ltr" />
       </div>
       <div class="field">
@@ -1213,7 +1215,7 @@
         delete: 'حذف',
         cancel: 'إلغاء',
         syncTitle: 'المزامنة والنسخ الاحتياطي',
-        cloudSyncLabel: 'مزامنة سحابية أوتوماتيكية (اختياري - رابط Firebase Realtime DB)',
+        cloudSyncLabel: 'مزامنة سحابية أوتوماتيكية (رابط Firebase Realtime DB)',
         syncKeyLabel: 'كودك السري (نفس الكود على الموبايل والـ PC)',
         connectCloud: 'حفظ ومزامنة',
         pullNow: 'تحديث الآن',
@@ -1232,7 +1234,11 @@
         blocksCount: (d, t) => `تم إنجاز ${d} من ${t} بلوكات`,
         editBlockTitle: 'تعديل البلوك',
         addBlockTitle: 'إضافة بلوك جديد',
-        savedToast: 'تم الحفظ',
+        savedToast: 'تم الحفظ والمزامنة',
+        syncedRemoteToast: 'تم تحديث الجدول تلقائياً',
+        syncLocalOnly: 'محفوظ محلياً فقط (أضف رابط Firebase للمزامنة التلقائية)',
+        syncLiveActive: 'المزامنة التلقائية المباشرة مفعّلة (Real-Time)',
+        syncErrorText: 'تعذر الاتصال بـ Firebase — راجع الرابط والـ Rules',
         studyLogged: (m) => `تم إضافة ${m} دقيقة لوقت المذاكرة`,
         notifyOn: 'تم تفعيل تنبيهات البلوكات قبل 5 دقائق',
         notifyDenied: 'يرجى السماح بالإشعارات من إعدادات المتصفح',
@@ -1282,7 +1288,7 @@
         delete: 'Delete',
         cancel: 'Cancel',
         syncTitle: 'Sync & Backup',
-        cloudSyncLabel: 'Auto Cloud Sync (Optional - Firebase Realtime DB URL)',
+        cloudSyncLabel: 'Auto Cloud Sync (Firebase Realtime DB URL)',
         syncKeyLabel: 'Secret Sync Key (Use same key on Phone & PC)',
         connectCloud: 'Save & Sync',
         pullNow: 'Pull Now',
@@ -1301,7 +1307,11 @@
         blocksCount: (d, t) => `${d} of ${t} blocks completed`,
         editBlockTitle: 'Edit Block',
         addBlockTitle: 'Add New Block',
-        savedToast: 'Saved',
+        savedToast: 'Saved & Synced',
+        syncedRemoteToast: 'Schedule auto-updated',
+        syncLocalOnly: 'Local storage only (add Firebase URL for live auto-sync)',
+        syncLiveActive: 'Live Real-Time Auto-Sync Active',
+        syncErrorText: 'Firebase connection failed — check URL & Rules',
         studyLogged: (m) => `Added ${m} min to study time`,
         notifyOn: '5-minute pre-block notifications enabled',
         notifyDenied: 'Please allow notifications in browser settings',
@@ -1320,8 +1330,23 @@
 
     const DAY_KEYS = ['sat', 'sun', 'mon', 'tue', 'wed', 'thu', 'fri'];
     const STORAGE_KEY = 'jadwali_state_v2';
+    const DEVICE_ID_KEY = 'jadwali_device_id';
 
     function uid() { return Math.random().toString(36).slice(2, 9); }
+
+    function getDeviceId() {
+      try {
+        let id = localStorage.getItem(DEVICE_ID_KEY);
+        if (!id) {
+          id = 'dev_' + uid() + Date.now().toString(36);
+          localStorage.setItem(DEVICE_ID_KEY, id);
+        }
+        return id;
+      } catch {
+        return 'dev_' + uid();
+      }
+    }
+    const DEVICE_ID = getDeviceId();
 
     function makeTemplate(type) {
       if (type === 'uni') {
@@ -1367,7 +1392,8 @@
         notifications: false,
         cloudUrl: '',
         cloudKey: '',
-        updatedAt: Date.now(),
+        updatedAt: 0,
+        lastDevice: DEVICE_ID,
         days
       };
     }
@@ -1386,6 +1412,11 @@
     let focusElapsedThisSession = 0;
     let notifiedBlocks = new Set();
 
+    // Real-time sync state
+    let syncEventSource = null;
+    let syncDebounceTimer = null;
+    let currentSyncStatus = 'synced';
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1398,12 +1429,16 @@
     }
 
     function saveState(pushCloud = true) {
-      state.updatedAt = Date.now();
+      if (pushCloud) {
+        state.updatedAt = Date.now();
+        state.lastDevice = DEVICE_ID;
+      }
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch {}
       if (pushCloud && state.cloudUrl && state.cloudKey) {
-        syncToCloud();
+        clearTimeout(syncDebounceTimer);
+        syncDebounceTimer = setTimeout(() => syncToCloud(), 180);
       }
     }
 
@@ -1499,6 +1534,33 @@
       return s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
     }
 
+    function updateSyncBanner() {
+      const banner = document.getElementById('syncStatusBanner');
+      const mDot = document.getElementById('modalSyncDot');
+      const txt = document.getElementById('syncStatusText');
+      if (!banner) return;
+
+      const hasCloud = !!(state.cloudUrl && state.cloudKey);
+      mDot.className = 'sync-dot ' + currentSyncStatus;
+      banner.classList.toggle('live', hasCloud && (currentSyncStatus === 'live' || currentSyncStatus === 'synced'));
+
+      if (!hasCloud) {
+        txt.textContent = t('syncLocalOnly');
+      } else if (currentSyncStatus === 'error') {
+        txt.textContent = t('syncErrorText');
+      } else {
+        txt.textContent = t('syncLiveActive');
+      }
+    }
+
+    function setSyncStatus(status) {
+      currentSyncStatus = status;
+      const dot = document.getElementById('syncDot');
+      dot.className = 'sync-dot ' + status;
+      dot.title = status === 'live' ? t('syncLiveActive') : status;
+      updateSyncBanner();
+    }
+
     function render() {
       document.documentElement.lang = state.lang;
       document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
@@ -1511,6 +1573,8 @@
           el.textContent = I18N[state.lang][key];
         }
       });
+
+      updateSyncBanner();
 
       const today = new Date();
       today.setHours(0, 0, 0, 0);
@@ -1716,6 +1780,7 @@
       }
     }
 
+    // ---- Real-Time Auto Cloud Sync (Firebase RTDB REST + SSE Streaming) ----
     function getCloudEndpoint() {
       const base = (state.cloudUrl || '').trim().replace(/\/+$/, '');
       const key = (state.cloudKey || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
@@ -1723,8 +1788,36 @@
       return `${base}/jadwali/${key}.json`;
     }
 
-    function setSyncStatus(status) {
-      document.getElementById('syncDot').className = 'sync-dot ' + status;
+    function applyRemoteState(remote, notifyUser = false) {
+      if (!remote || !remote.days) return false;
+      const remoteTs = remote.updatedAt || 0;
+      const localTs = state.updatedAt || 0;
+      if (remoteTs <= localTs) return false;
+
+      // Preserve device-local UI preferences like current day selection & cloud credentials
+      const keepSelectedDay = state.selectedDay;
+      const keepCloudUrl = state.cloudUrl;
+      const keepCloudKey = state.cloudKey;
+
+      state = {
+        ...defaultState(),
+        ...remote,
+        selectedDay: keepSelectedDay,
+        cloudUrl: keepCloudUrl,
+        cloudKey: keepCloudKey
+      };
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+
+      // Avoid interrupting active typing in an input
+      const activeEl = document.activeElement;
+      const isTyping = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA') && activeEl.classList.contains('goal-input');
+      if (!isTyping) {
+        render();
+      }
+      if (notifyUser && remote.lastDevice !== DEVICE_ID) {
+        showToast(t('syncedRemoteToast'));
+      }
+      return true;
     }
 
     async function syncToCloud() {
@@ -1732,37 +1825,122 @@
       if (!url) return;
       setSyncStatus('syncing');
       try {
+        // Never upload local cloud credentials to DB unnecessarily, keep payload clean
+        const payload = { ...state };
+        delete payload.cloudUrl;
+        delete payload.cloudKey;
         const res = await fetch(url, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(state)
+          body: JSON.stringify(payload)
         });
-        setSyncStatus(res.ok ? 'synced' : 'error');
+        setSyncStatus(res.ok ? (syncEventSource ? 'live' : 'synced') : 'error');
       } catch {
         setSyncStatus('error');
       }
     }
 
-    async function pullFromCloud(silent = false) {
+    async function pullFromCloud(silent = false, force = false) {
       const url = getCloudEndpoint();
-      if (!url) return;
-      setSyncStatus('syncing');
+      if (!url) return null;
+      if (!silent) setSyncStatus('syncing');
       try {
-        const res = await fetch(url);
+        const res = await fetch(url, { cache: 'no-store' });
         if (!res.ok) throw new Error();
         const remote = await res.json();
-        if (remote && remote.days && (!state.updatedAt || remote.updatedAt > state.updatedAt || !silent)) {
-          state = { ...defaultState(), ...remote, cloudUrl: state.cloudUrl, cloudKey: state.cloudKey };
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-          render();
-          if (!silent) showToast(t('savedToast'));
+        if (remote && remote.days) {
+          if (force) {
+            state.updatedAt = 0;
+          }
+          const applied = applyRemoteState(remote, false);
+          if (!silent && applied) showToast(t('savedToast'));
         }
-        setSyncStatus('synced');
+        setSyncStatus(syncEventSource && syncEventSource.readyState === 1 ? 'live' : 'synced');
+        return remote;
       } catch {
         setSyncStatus('error');
+        return null;
       }
     }
 
+    function stopRealtimeSync() {
+      if (syncEventSource) {
+        try { syncEventSource.close(); } catch {}
+        syncEventSource = null;
+      }
+    }
+
+    function startRealtimeSync() {
+      stopRealtimeSync();
+      const url = getCloudEndpoint();
+      if (!url || typeof EventSource === 'undefined') return;
+
+      try {
+        const es = new EventSource(url);
+        syncEventSource = es;
+
+        es.onopen = () => {
+          setSyncStatus('live');
+        };
+
+        // Firebase RTDB SSE fires 'put' and 'patch' events instantaneously on any remote write
+        es.addEventListener('put', (e) => {
+          try {
+            const msg = JSON.parse(e.data);
+            if (msg && msg.path === '/' && msg.data && msg.data.days) {
+              applyRemoteState(msg.data, true);
+              setSyncStatus('live');
+            } else if (msg && msg.path && msg.path !== '/') {
+              pullFromCloud(true);
+            }
+          } catch {}
+        });
+
+        es.addEventListener('patch', () => {
+          pullFromCloud(true);
+        });
+
+        es.onerror = () => {
+          // Browser auto-retries EventSource; fallback polling will cover any mobile sleep gaps
+          if (!navigator.onLine) setSyncStatus('error');
+        };
+      } catch {}
+    }
+
+    // Auto-sync when returning to the app/tab or regaining internet
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && getCloudEndpoint()) {
+        pullFromCloud(true);
+        if (!syncEventSource || syncEventSource.readyState === 2) {
+          startRealtimeSync();
+        }
+      }
+    });
+
+    window.addEventListener('focus', () => {
+      if (getCloudEndpoint()) pullFromCloud(true);
+    });
+
+    window.addEventListener('online', () => {
+      if (getCloudEndpoint()) {
+        pullFromCloud(true).then(() => {
+          if (state.updatedAt > 0) syncToCloud();
+        });
+        startRealtimeSync();
+      }
+    });
+
+    // Lightweight safety-net poll every 20s while visible in case mobile OS pauses SSE
+    setInterval(() => {
+      if (!document.hidden && navigator.onLine && getCloudEndpoint()) {
+        if (!syncEventSource || syncEventSource.readyState !== 1) {
+          pullFromCloud(true);
+          startRealtimeSync();
+        }
+      }
+    }, 20000);
+
+    // Notifications loop
     setInterval(() => {
       if (!state.notifications || !('Notification' in window) || Notification.permission !== 'granted') return;
       const todayKey = getTodayKey();
@@ -1971,6 +2149,7 @@
       document.getElementById('cloudUrlInput').value = state.cloudUrl || '';
       document.getElementById('cloudKeyInput').value = state.cloudKey || '';
       document.getElementById('examDateInput').value = state.examDate || '2026-12-26';
+      updateSyncBanner();
       document.getElementById('syncModal').classList.add('open');
     }
     document.getElementById('syncBtn').onclick = openSyncModal;
@@ -1986,13 +2165,29 @@
       }
     });
 
-    document.getElementById('saveCloudBtn').onclick = () => {
+    // Smart connect: pulls if cloud is newer (prevents fresh device from overwriting cloud), else pushes
+    document.getElementById('saveCloudBtn').onclick = async () => {
       state.cloudUrl = document.getElementById('cloudUrlInput').value.trim();
       state.cloudKey = document.getElementById('cloudKeyInput').value.trim();
-      saveState(true);
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+
+      if (!getCloudEndpoint()) {
+        stopRealtimeSync();
+        setSyncStatus('synced');
+        showToast(t('savedToast'));
+        return;
+      }
+
+      const remote = await pullFromCloud(true, false);
+      const remoteTs = (remote && remote.updatedAt) || 0;
+      if (!remote || !remote.days || (state.updatedAt || 0) >= remoteTs) {
+        await syncToCloud();
+      }
+      startRealtimeSync();
       showToast(t('savedToast'));
     };
-    document.getElementById('pullCloudBtn').onclick = () => pullFromCloud(false);
+
+    document.getElementById('pullCloudBtn').onclick = () => pullFromCloud(false, true);
 
     document.getElementById('exportJsonBtn').onclick = () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
@@ -2010,7 +2205,7 @@
         try {
           const imported = JSON.parse(reader.result);
           if (imported && imported.days) {
-            state = { ...defaultState(), ...imported };
+            state = { ...defaultState(), ...imported, cloudUrl: state.cloudUrl, cloudKey: state.cloudKey };
             saveState();
             render();
             showToast(t('savedToast'));
@@ -2059,7 +2254,9 @@
     }
 
     render();
-    if (state.cloudUrl && state.cloudKey) pullFromCloud(true);
+    if (getCloudEndpoint()) {
+      pullFromCloud(true).then(() => startRealtimeSync());
+    }
   </script>
 </body>
 </html>
