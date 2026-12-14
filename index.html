@@ -1,0 +1,2065 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Jadwali" />
+  <title>جدولي | Jadwali</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #09090B;
+      --surface: #111114;
+      --surface-2: #17171B;
+      --surface-hover: #1E1E24;
+      --border: #24242B;
+      --border-strong: #32323D;
+      --text: #FAFAFA;
+      --text-muted: #9898A6;
+      --text-dim: #636372;
+
+      --uni: #60A5FA;
+      --uni-bg: rgba(96, 165, 250, 0.11);
+      --study: #34D399;
+      --study-bg: rgba(52, 211, 153, 0.11);
+      --course: #A78BFA;
+      --course-bg: rgba(167, 139, 250, 0.11);
+      --play: #FBBF24;
+      --play-bg: rgba(251, 191, 36, 0.11);
+      --danger: #F87171;
+
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font-ar: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+      --font-en: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      font-family: var(--font-ar);
+      line-height: 1.5;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html[lang="en"] body { font-family: var(--font-en); }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    /* App Shell */
+    .app {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: calc(14px + env(safe-area-inset-top)) 14px calc(32px + env(safe-area-inset-bottom));
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-dim);
+      flex-shrink: 0;
+      transition: background 0.3s;
+    }
+    .sync-dot.synced { background: var(--study); box-shadow: 0 0 8px rgba(52, 211, 153, 0.5); }
+    .sync-dot.syncing { background: var(--play); }
+    .sync-dot.error { background: var(--danger); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      max-width: 100%;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 33px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+    .pill-btn:hover { background: var(--surface-hover); color: var(--text); border-color: var(--border-strong); }
+    .pill-btn.active { background: var(--surface-2); color: var(--text); border-color: var(--border-strong); }
+    .pill-btn.accent { color: var(--study); border-color: rgba(52, 211, 153, 0.25); background: rgba(52, 211, 153, 0.06); }
+    .pill-btn svg { width: 14px; height: 14px; stroke-width: 1.9; flex-shrink: 0; }
+
+    /* Responsive Workspace Grid:
+       PC: 2 Columns (Sidebar cards on start, Main schedule spanning right)
+       Mobile: 1 Column (Sleep -> Schedule -> Study -> Habits) with minmax(0, 1fr) so NOTHING overflows */
+    .workspace {
+      display: grid;
+      width: 100%;
+      min-width: 0;
+      grid-template-columns: 335px minmax(0, 1fr);
+      grid-template-rows: auto auto 1fr;
+      grid-template-areas:
+        "sleep main"
+        "study main"
+        "habits main";
+      gap: 14px 18px;
+      align-items: start;
+    }
+
+    .card-sleep { grid-area: sleep; }
+    .card-study { grid-area: study; }
+    .card-habits { grid-area: habits; }
+    .main-col { grid-area: main; }
+
+    @media (max-width: 920px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto;
+        grid-template-areas:
+          "sleep"
+          "main"
+          "study"
+          "habits";
+        gap: 12px;
+      }
+    }
+
+    .card, .main-col, .day-toolbar, .blocks-list, .block-card, .metric-box {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .card {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    html[lang="ar"] .card-title { text-transform: none; letter-spacing: 0; font-size: 0.84rem; }
+
+    /* Sleep Control Card */
+    .sleep-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+      width: 100%;
+    }
+
+    .metric-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      overflow: hidden;
+    }
+
+    .metric-label {
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .time-input {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.96rem;
+      font-weight: 600;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      outline: none;
+      color-scheme: dark;
+      padding: 0;
+    }
+
+    .wake-display {
+      font-family: var(--font-mono);
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--study);
+      white-space: nowrap;
+      line-height: 1.65;
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 10px;
+      width: 100%;
+    }
+
+    .preset-chip {
+      min-width: 0;
+      padding: 7px 2px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      cursor: pointer;
+      transition: 0.15s;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .preset-chip:hover, .preset-chip.active {
+      border-color: var(--border-strong);
+      color: var(--text);
+      background: var(--surface-hover);
+    }
+
+    .sleep-hours-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      gap: 8px;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .step-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+    }
+    .step-btn:hover { background: var(--surface-hover); }
+
+    /* Study Tracker Card */
+    .study-summary {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    .study-big {
+      font-family: var(--font-mono);
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .study-goal-text {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .progress-track {
+      height: 6px;
+      background: var(--surface-2);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--study);
+      border-radius: 99px;
+      transition: width 0.35s ease;
+    }
+    .stopwatch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+    .sw-time {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+    .sw-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .mini-btn {
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.75rem;
+      font-family: inherit;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.15s;
+      white-space: nowrap;
+    }
+    .mini-btn:hover { background: var(--surface-hover); }
+    .mini-btn.primary { background: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.35); color: var(--study); }
+
+    /* Habits Card */
+    .habits-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+    }
+    .habit-pill {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 10px 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s;
+      font-family: inherit;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .habit-pill svg { width: 17px; height: 17px; stroke-width: 1.8; flex-shrink: 0; }
+    .habit-pill:hover { border-color: var(--border-strong); color: var(--text); }
+    .habit-pill.checked {
+      background: rgba(52, 211, 153, 0.11);
+      border-color: rgba(52, 211, 153, 0.35);
+      color: var(--study);
+    }
+
+    .streak-badge {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--play);
+    }
+
+    /* Main Column */
+    .main-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .seg-tabs {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+    }
+    .seg-tab {
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: 0.15s;
+      white-space: nowrap;
+    }
+    .seg-tab.active {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    /* All 7 days fit cleanly in 1 row with minmax(0, 1fr) */
+    .days-strip {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 5px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .day-btn {
+      min-width: 0;
+      padding: 8px 2px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.16s;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .day-btn:hover { background: var(--surface-hover); color: var(--text); }
+    .day-btn.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+      font-weight: 600;
+    }
+    .day-type-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--uni);
+      opacity: 0.75;
+    }
+    .day-type-dot.free { background: var(--study); }
+    .day-btn.active .day-type-dot { background: var(--bg); opacity: 0.85; }
+
+    /* Day Header Bar */
+    .day-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 14px;
+    }
+
+    .day-info h2 { font-size: 1rem; font-weight: 600; }
+    .day-sub { font-size: 0.76rem; color: var(--text-muted); }
+
+    /* Timeline Blocks */
+    .blocks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      width: 100%;
+    }
+
+    .block-card {
+      position: relative;
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      transition: border-color 0.18s, opacity 0.18s;
+      overflow: hidden;
+    }
+    .block-card:hover { border-color: var(--border-strong); }
+    .block-card.done { opacity: 0.56; }
+
+    .block-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      inset-inline-start: 0;
+      width: 3px;
+      background: var(--cat-color, var(--border-strong));
+    }
+
+    .block-card[data-cat="uni"] { --cat-color: var(--uni); --cat-bg: var(--uni-bg); }
+    .block-card[data-cat="study"] { --cat-color: var(--study); --cat-bg: var(--study-bg); }
+    .block-card[data-cat="course"] { --cat-color: var(--course); --cat-bg: var(--course-bg); }
+    .block-card[data-cat="play"] { --cat-color: var(--play); --cat-bg: var(--play-bg); }
+
+    .block-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .block-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .check-btn {
+      width: 21px;
+      height: 21px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border-strong);
+      background: transparent;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      color: var(--bg);
+      transition: 0.15s;
+      flex-shrink: 0;
+    }
+    .block-card.done .check-btn {
+      background: var(--cat-color);
+      border-color: var(--cat-color);
+    }
+
+    .cat-tag {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 7px;
+      background: var(--cat-bg);
+      color: var(--cat-color);
+      white-space: nowrap;
+    }
+
+    .peak-tag {
+      font-size: 0.68rem;
+      font-weight: 500;
+      padding: 2px 7px;
+      border-radius: 99px;
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      color: var(--study);
+      background: rgba(52, 211, 153, 0.06);
+      white-space: nowrap;
+    }
+
+    .block-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      max-width: 100%;
+    }
+
+    .time-range {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 8px;
+      direction: ltr;
+      white-space: nowrap;
+    }
+
+    .dur-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      width: 29px;
+      height: 29px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: 0.15s;
+      flex-shrink: 0;
+    }
+    .icon-btn:hover { color: var(--text); background: var(--surface-hover); border-color: var(--border-strong); }
+    .icon-btn.play-focus:hover { color: var(--study); border-color: rgba(52, 211, 153, 0.35); }
+    .icon-btn svg { width: 13px; height: 13px; }
+
+    .goal-input {
+      width: 100%;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.85rem;
+      padding: 4px 2px;
+      outline: none;
+      transition: border-color 0.16s, color 0.16s;
+    }
+    .goal-input::placeholder { color: var(--text-dim); }
+    .goal-input:focus { color: var(--text); border-bottom-color: var(--border-strong); }
+
+    .add-block-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: var(--radius);
+      border: 1px dashed var(--border-strong);
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+    .add-block-btn:hover { background: var(--surface); color: var(--text); }
+
+    /* Stats View */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      width: 100%;
+    }
+    @media (max-width: 560px) {
+      .stats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .stat-card { padding: 12px 10px; }
+      .stat-val { font-size: 1.15rem !important; }
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      min-width: 0;
+    }
+    .stat-val {
+      font-family: var(--font-mono);
+      font-size: 1.45rem;
+      font-weight: 600;
+      margin-top: 5px;
+    }
+    .chart-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      width: 100%;
+    }
+    .bars-chart {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+      height: 165px;
+      align-items: end;
+      padding-top: 18px;
+    }
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      height: 100%;
+      justify-content: flex-end;
+      min-width: 0;
+    }
+    .bar-fill-wrap {
+      width: 100%;
+      max-width: 30px;
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      background: var(--surface-2);
+      border-radius: 7px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      width: 100%;
+      background: var(--study);
+      border-radius: 7px 7px 0 0;
+      transition: height 0.35s ease;
+    }
+    .bar-val { font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-muted); }
+    .bar-lbl { font-size: 0.7rem; color: var(--text-muted); white-space: nowrap; }
+
+    /* Modals & Focus Overlay */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 5, 7, 0.84);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .overlay.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; }
+    .modal-title { font-size: 0.98rem; font-weight: 600; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 0.76rem; color: var(--text-muted); }
+    .field input, .field select {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.86rem;
+      outline: none;
+      color-scheme: dark;
+    }
+    .field input:focus, .field select:focus { border-color: var(--border-strong); }
+
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+    .btn {
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn.primary { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
+    .btn.danger { color: var(--danger); border-color: rgba(248, 113, 113, 0.3); background: rgba(248, 113, 113, 0.08); }
+
+    /* Fullscreen Focus Mode */
+    .focus-overlay {
+      position: fixed;
+      inset: 0;
+      background: #050506;
+      z-index: 150;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      gap: 20px;
+    }
+    .focus-overlay.open { display: flex; }
+    .focus-timer {
+      font-family: var(--font-mono);
+      font-size: clamp(3.4rem, 15vw, 6rem);
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+    .focus-meta { color: var(--text-muted); font-size: 0.92rem; max-width: 90%; }
+    .focus-modes { display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 200;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="4" width="14" height="3" rx="1.5" fill="#60A5FA"/>
+            <rect x="3" y="10.5" width="11" height="3" rx="1.5" fill="#34D399"/>
+            <rect x="3" y="17" width="8" height="3" rx="1.5" fill="#A78BFA"/>
+            <circle cx="19.5" cy="18.5" r="1.8" fill="#FBBF24"/>
+          </svg>
+        </div>
+        <span class="brand-title" id="brandTitle">جدولي</span>
+        <span class="sync-dot synced" id="syncDot" title="Saved locally"></span>
+      </div>
+
+      <div class="header-actions">
+        <button class="pill-btn" id="examBtn" title="Final Exam Countdown">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span id="examCountdownText" class="mono"></span>
+        </button>
+
+        <button class="pill-btn" id="notifyBtn" title="Notifications">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </button>
+
+        <button class="pill-btn" id="syncBtn" title="Sync & Backup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          <span data-i18n="sync">مزامنة</span>
+        </button>
+
+        <button class="pill-btn accent hidden" id="installPwaBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span data-i18n="install">تثبيت</span>
+        </button>
+
+        <button class="pill-btn mono" id="langBtn">EN</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- Sleep Shift Engine -->
+      <section class="card card-sleep">
+        <div class="card-head">
+          <span class="card-title" data-i18n="sleepEngine">ميعاد النوم والانطلاق</span>
+          <span class="dur-label mono" id="peakWindowLbl"></span>
+        </div>
+
+        <div class="sleep-row">
+          <div class="metric-box">
+            <span class="metric-label" data-i18n="sleepTime">نمت الساعة</span>
+            <input type="time" id="sleepInput" class="time-input" value="22:00" />
+          </div>
+          <div class="metric-box">
+            <span class="metric-label" data-i18n="wakeTime">الصحيان التلقائي</span>
+            <div class="wake-display" id="wakeDisplay">06:00 AM</div>
+          </div>
+        </div>
+
+        <div class="preset-row" id="presetRow">
+          <button class="preset-chip" data-time="22:00">10:00 PM</button>
+          <button class="preset-chip" data-time="23:00">11:00 PM</button>
+          <button class="preset-chip" data-time="00:00">12:00 AM</button>
+          <button class="preset-chip" data-time="02:00">02:00 AM</button>
+        </div>
+
+        <div class="sleep-hours-bar">
+          <span data-i18n="sleepDuration">ساعات النوم</span>
+          <div class="stepper">
+            <button class="step-btn" id="sleepMinus">-</button>
+            <span class="mono" id="sleepHoursVal">8h</span>
+            <button class="step-btn" id="sleepPlus">+</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Column (Days + Schedule / Stats) -->
+      <main class="main-col">
+        <div class="top-controls">
+          <div class="seg-tabs">
+            <button class="seg-tab active" data-view="schedule" data-i18n="tabSchedule">الجدول اليومي</button>
+            <button class="seg-tab" data-view="stats" data-i18n="tabStats">إحصائيات الأسبوع</button>
+          </div>
+          <button class="pill-btn" id="toggleDayTypeBtn"></button>
+        </div>
+
+        <div class="days-strip" id="daysStrip"></div>
+
+        <!-- Schedule View -->
+        <div id="scheduleView">
+          <div class="day-toolbar" style="margin-bottom: 10px;">
+            <div class="day-info">
+              <h2 id="currentDayHeading"></h2>
+              <span class="day-sub" id="currentDaySummary"></span>
+            </div>
+            <button class="mini-btn" id="resetDayBtn" data-i18n="resetTemplate">إعادة ضبط</button>
+          </div>
+
+          <div class="blocks-list" id="blocksList"></div>
+          <button class="add-block-btn" id="addBlockBtn" style="margin-top: 9px;">
+            <span>+</span>
+            <span data-i18n="addBlock">إضافة بلوك جديد</span>
+          </button>
+        </div>
+
+        <!-- Stats View -->
+        <div id="statsView" class="hidden">
+          <div class="stats-grid" style="margin-bottom: 12px;">
+            <div class="stat-card">
+              <span class="card-title" data-i18n="weeklyStudy">المذاكرة</span>
+              <div class="stat-val" id="statWeeklyStudy">0.0h</div>
+            </div>
+            <div class="stat-card">
+              <span class="card-title" data-i18n="habitRate">الالتزام</span>
+              <div class="stat-val" id="statHabitRate">0%</div>
+            </div>
+            <div class="stat-card">
+              <span class="card-title" data-i18n="avgSleep">النوم</span>
+              <div class="stat-val" id="statAvgSleep">8.0h</div>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <div class="card-head">
+              <span class="card-title" data-i18n="studyByDay">ساعات المذاكرة على مدار الأسبوع</span>
+            </div>
+            <div class="bars-chart" id="weeklyChart"></div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Study Time Tracker -->
+      <section class="card card-study">
+        <div class="card-head">
+          <span class="card-title" data-i18n="studyTracker">وقت المذاكرة اليوم</span>
+          <button class="mini-btn" id="editGoalBtn" data-i18n="goal">الهدف</button>
+        </div>
+
+        <div class="study-summary">
+          <span class="study-big" id="studyTotalVal">0.0h</span>
+          <span class="study-goal-text" id="studyGoalLbl">/ 4.0h</span>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-fill" id="studyProgressBar" style="width: 0%"></div>
+        </div>
+
+        <div class="stopwatch-row">
+          <span class="sw-time" id="freeSwTime">00:00:00</span>
+          <div class="sw-actions">
+            <button class="mini-btn primary" id="freeSwToggle" data-i18n="startStudy">مذاكرة حرة</button>
+            <button class="mini-btn hidden" id="freeSwSave" data-i18n="save">حفظ</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Daily Habits & Streak -->
+      <section class="card card-habits">
+        <div class="card-head">
+          <span class="card-title" data-i18n="dailyHabits">الالتزام اليومي</span>
+          <span class="streak-badge" id="streakBadge">0d</span>
+        </div>
+
+        <div class="habits-grid" id="habitsGrid">
+          <button class="habit-pill" data-habit="workout">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6.5 6.5h11M6.5 17.5h11M4 10v4M20 10v4M7 8v8M17 8v8M7 12h10"/></svg>
+            <span data-i18n="workout">تمرين</span>
+          </button>
+          <button class="habit-pill" data-habit="diet">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+            <span data-i18n="diet">دايت</span>
+          </button>
+          <button class="habit-pill" data-habit="discipline">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            <span data-i18n="discipline">انضباط</span>
+          </button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Block Edit Modal -->
+  <div class="overlay" id="blockModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title" id="blockModalTitle">تعديل البلوك</h3>
+        <button class="icon-btn" id="closeBlockModal">&times;</button>
+      </div>
+      <div class="field">
+        <label data-i18n="category">التصنيف</label>
+        <select id="editCat">
+          <option value="uni">جامعة / University</option>
+          <option value="study">مذاكرة / Study</option>
+          <option value="course">كورس / Course</option>
+          <option value="play">لعب / Gaming</option>
+        </select>
+      </div>
+      <div class="field">
+        <label data-i18n="durationMin">المدة (بالدقائق)</label>
+        <input type="number" id="editDuration" min="15" max="480" step="15" value="120" />
+      </div>
+      <div class="field">
+        <label data-i18n="gapBefore">وقت الراحة قبل البلوك (بالدقائق)</label>
+        <input type="number" id="editGap" min="0" max="240" step="15" value="30" />
+      </div>
+      <div class="field">
+        <label data-i18n="singleGoal">الهدف المحدد</label>
+        <input type="text" id="editGoal" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn danger" id="deleteBlockBtn" data-i18n="delete">حذف</button>
+        <button class="btn" id="cancelBlockBtn" data-i18n="cancel">إلغاء</button>
+        <button class="btn primary" id="saveBlockBtn" data-i18n="save">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sync & Settings Modal -->
+  <div class="overlay" id="syncModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title" data-i18n="syncTitle">المزامنة والنسخ الاحتياطي</h3>
+        <button class="icon-btn" id="closeSyncModal">&times;</button>
+      </div>
+
+      <div class="field">
+        <label data-i18n="cloudSyncLabel">مزامنة سحابية أوتوماتيكية (اختياري - رابط Firebase Realtime DB)</label>
+        <input type="url" id="cloudUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com" dir="ltr" />
+      </div>
+      <div class="field">
+        <label data-i18n="syncKeyLabel">كودك السري (نفس الكود على الموبايل والـ PC)</label>
+        <input type="text" id="cloudKeyInput" placeholder="youssef-main" dir="ltr" />
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn primary" style="flex:1;" id="saveCloudBtn" data-i18n="connectCloud">حفظ ومزامنة</button>
+        <button class="btn" id="pullCloudBtn" data-i18n="pullNow">تحديث الآن</button>
+      </div>
+
+      <hr style="border:none; border-top:1px solid var(--border); margin:4px 0;" />
+
+      <div class="field">
+        <label data-i18n="quickTransfer">نقل سريع بين الأجهزة (ملف JSON)</label>
+        <div style="display:flex; gap:8px;">
+          <button class="btn" style="flex:1;" id="exportJsonBtn" data-i18n="exportJson">تصدير بياناتي</button>
+          <button class="btn" style="flex:1;" id="importJsonBtn" data-i18n="importJson">استيراد ملف</button>
+          <input type="file" id="importFileInput" accept=".json" class="hidden" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label data-i18n="examDateLabel">تاريخ أول امتحان فاينل</label>
+        <input type="date" id="examDateInput" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Focus Overlay -->
+  <div class="focus-overlay" id="focusOverlay">
+    <span class="cat-tag" id="focusCatTag">مذاكرة</span>
+    <div class="focus-timer" id="focusTimerDisplay">50:00</div>
+    <p class="focus-meta" id="focusGoalDisplay"></p>
+
+    <div class="focus-modes">
+      <button class="pill-btn" data-fmode="50">50m Focus</button>
+      <button class="pill-btn" data-fmode="25">25m Sprint</button>
+      <button class="pill-btn" data-fmode="10">10m Break</button>
+      <button class="pill-btn" id="focusFullBlockBtn" data-i18n="fullBlock">وقت البلوك</button>
+    </div>
+
+    <div style="display:flex; gap:10px; margin-top:8px;">
+      <button class="btn primary" id="focusToggleBtn" data-i18n="start">ابدأ</button>
+      <button class="btn" id="focusResetBtn" data-i18n="reset">إعادة</button>
+      <button class="btn danger" id="focusExitBtn" data-i18n="exit">خروج</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const I18N = {
+      ar: {
+        brand: 'جدولي',
+        sync: 'مزامنة',
+        install: 'تثبيت',
+        sleepEngine: 'النوم والانطلاق',
+        sleepTime: 'نمت الساعة',
+        wakeTime: 'الصحيان التلقائي',
+        sleepDuration: 'ساعات النوم',
+        studyTracker: 'وقت المذاكرة اليوم',
+        goal: 'الهدف',
+        startStudy: 'مذاكرة حرة',
+        pause: 'إيقاف',
+        resume: 'استكمال',
+        save: 'حفظ',
+        dailyHabits: 'الالتزام اليومي',
+        workout: 'تمرين',
+        diet: 'دايت',
+        discipline: 'انضباط',
+        tabSchedule: 'الجدول اليومي',
+        tabStats: 'الإحصائيات',
+        uniDay: 'يوم جامعة',
+        freeDay: 'يوم فاضي',
+        resetTemplate: 'إعادة ضبط',
+        addBlock: 'إضافة بلوك جديد',
+        weeklyStudy: 'المذاكرة',
+        habitRate: 'الالتزام',
+        avgSleep: 'النوم',
+        studyByDay: 'ساعات المذاكرة على مدار الأسبوع',
+        category: 'التصنيف',
+        durationMin: 'المدة (بالدقائق)',
+        gapBefore: 'وقت الراحة قبل البلوك (بالدقائق)',
+        singleGoal: 'الهدف المحدد',
+        delete: 'حذف',
+        cancel: 'إلغاء',
+        syncTitle: 'المزامنة والنسخ الاحتياطي',
+        cloudSyncLabel: 'مزامنة سحابية أوتوماتيكية (اختياري - رابط Firebase Realtime DB)',
+        syncKeyLabel: 'كودك السري (نفس الكود على الموبايل والـ PC)',
+        connectCloud: 'حفظ ومزامنة',
+        pullNow: 'تحديث الآن',
+        quickTransfer: 'نقل سريع بين الأجهزة (ملف JSON)',
+        exportJson: 'تصدير بياناتي',
+        importJson: 'استيراد ملف',
+        examDateLabel: 'تاريخ أول امتحان فاينل',
+        fullBlock: 'وقت البلوك',
+        start: 'ابدأ',
+        reset: 'إعادة',
+        exit: 'خروج',
+        peakBadge: 'ذروة التركيز',
+        peakShort: 'ذروة',
+        goalPlaceholder: 'اكتب مهمة واحدة واضحة لهذا البلوك...',
+        daysLeft: (n) => n > 0 ? `الفاينل: ${n}ي` : (n === 0 ? 'اليوم الفاينل' : 'تم الفاينل'),
+        blocksCount: (d, t) => `تم إنجاز ${d} من ${t} بلوكات`,
+        editBlockTitle: 'تعديل البلوك',
+        addBlockTitle: 'إضافة بلوك جديد',
+        savedToast: 'تم الحفظ',
+        studyLogged: (m) => `تم إضافة ${m} دقيقة لوقت المذاكرة`,
+        notifyOn: 'تم تفعيل تنبيهات البلوكات قبل 5 دقائق',
+        notifyDenied: 'يرجى السماح بالإشعارات من إعدادات المتصفح',
+        goalPrompt: 'حدد هدف ساعات المذاكرة اليومي (مثال: 4):',
+        cats: { uni: 'جامعة', study: 'مذاكرة', course: 'كورس', play: 'لعب' },
+        days: {
+          sat: 'السبت', sun: 'الأحد', mon: 'الإثنين',
+          tue: 'الثلاثاء', wed: 'الأربعاء', thu: 'الخميس', fri: 'الجمعة'
+        },
+        daysShort: {
+          sat: 'سبت', sun: 'أحد', mon: 'إثنين',
+          tue: 'ثلاثاء', wed: 'أربعاء', thu: 'خميس', fri: 'جمعة'
+        }
+      },
+      en: {
+        brand: 'Jadwali',
+        sync: 'Sync',
+        install: 'Install',
+        sleepEngine: 'Sleep & Shift',
+        sleepTime: 'Slept At',
+        wakeTime: 'Auto Wake',
+        sleepDuration: 'Sleep Hours',
+        studyTracker: 'Study Time Today',
+        goal: 'Goal',
+        startStudy: 'Free Study',
+        pause: 'Pause',
+        resume: 'Resume',
+        save: 'Save',
+        dailyHabits: 'Daily Habits',
+        workout: 'Workout',
+        diet: 'Diet',
+        discipline: 'Discipline',
+        tabSchedule: 'Schedule',
+        tabStats: 'Stats',
+        uniDay: 'Uni Day',
+        freeDay: 'Free Day',
+        resetTemplate: 'Reset',
+        addBlock: 'Add New Block',
+        weeklyStudy: 'Study',
+        habitRate: 'Habits',
+        avgSleep: 'Sleep',
+        studyByDay: 'Study Hours Across the Week',
+        category: 'Category',
+        durationMin: 'Duration (minutes)',
+        gapBefore: 'Break Before Block (minutes)',
+        singleGoal: 'Single-Line Goal',
+        delete: 'Delete',
+        cancel: 'Cancel',
+        syncTitle: 'Sync & Backup',
+        cloudSyncLabel: 'Auto Cloud Sync (Optional - Firebase Realtime DB URL)',
+        syncKeyLabel: 'Secret Sync Key (Use same key on Phone & PC)',
+        connectCloud: 'Save & Sync',
+        pullNow: 'Pull Now',
+        quickTransfer: 'Quick Device Transfer (JSON)',
+        exportJson: 'Export Data',
+        importJson: 'Import File',
+        examDateLabel: 'First Final Exam Date',
+        fullBlock: 'Block Duration',
+        start: 'Start',
+        reset: 'Reset',
+        exit: 'Exit',
+        peakBadge: 'Peak Focus',
+        peakShort: 'Peak',
+        goalPlaceholder: 'Write one concrete task for this block...',
+        daysLeft: (n) => n > 0 ? `Finals: ${n}d` : (n === 0 ? 'Finals Today' : 'Done'),
+        blocksCount: (d, t) => `${d} of ${t} blocks completed`,
+        editBlockTitle: 'Edit Block',
+        addBlockTitle: 'Add New Block',
+        savedToast: 'Saved',
+        studyLogged: (m) => `Added ${m} min to study time`,
+        notifyOn: '5-minute pre-block notifications enabled',
+        notifyDenied: 'Please allow notifications in browser settings',
+        goalPrompt: 'Set daily study hours goal (e.g. 4):',
+        cats: { uni: 'University', study: 'Study', course: 'Course', play: 'Gaming' },
+        days: {
+          sat: 'Saturday', sun: 'Sunday', mon: 'Monday',
+          tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday'
+        },
+        daysShort: {
+          sat: 'Sat', sun: 'Sun', mon: 'Mon',
+          tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri'
+        }
+      }
+    };
+
+    const DAY_KEYS = ['sat', 'sun', 'mon', 'tue', 'wed', 'thu', 'fri'];
+    const STORAGE_KEY = 'jadwali_state_v2';
+
+    function uid() { return Math.random().toString(36).slice(2, 9); }
+
+    function makeTemplate(type) {
+      if (type === 'uni') {
+        return [
+          { id: uid(), cat: 'uni', gap: 60, dur: 240, goal: '', done: false },
+          { id: uid(), cat: 'study', gap: 60, dur: 120, goal: '', done: false },
+          { id: uid(), cat: 'course', gap: 45, dur: 90, goal: '', done: false },
+          { id: uid(), cat: 'play', gap: 30, dur: 120, goal: '', done: false }
+        ];
+      }
+      return [
+        { id: uid(), cat: 'study', gap: 60, dur: 180, goal: '', done: false },
+        { id: uid(), cat: 'course', gap: 60, dur: 120, goal: '', done: false },
+        { id: uid(), cat: 'study', gap: 45, dur: 120, goal: '', done: false },
+        { id: uid(), cat: 'play', gap: 30, dur: 120, goal: '', done: false }
+      ];
+    }
+
+    function getTodayKey() {
+      const map = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+      return map[new Date().getDay()];
+    }
+
+    function defaultState() {
+      const uniDays = new Set(['sat', 'sun', 'tue', 'thu']);
+      const days = {};
+      DAY_KEYS.forEach((k) => {
+        const type = uniDays.has(k) ? 'uni' : 'free';
+        days[k] = {
+          type,
+          sleepTime: '22:00',
+          sleepHours: 8,
+          loggedStudyMin: 0,
+          habits: { workout: false, diet: false, discipline: false },
+          blocks: makeTemplate(type)
+        };
+      });
+      return {
+        lang: 'ar',
+        selectedDay: getTodayKey(),
+        examDate: '2026-12-26',
+        dailyStudyGoal: 4,
+        notifications: false,
+        cloudUrl: '',
+        cloudKey: '',
+        updatedAt: Date.now(),
+        days
+      };
+    }
+
+    let state = loadState();
+    let activeView = 'schedule';
+    let editingBlockId = null;
+
+    let swSeconds = 0;
+    let swTimer = null;
+
+    let focusBlock = null;
+    let focusTotalSec = 50 * 60;
+    let focusLeftSec = 50 * 60;
+    let focusInterval = null;
+    let focusElapsedThisSession = 0;
+    let notifiedBlocks = new Set();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return { ...defaultState(), ...parsed };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState(pushCloud = true) {
+      state.updatedAt = Date.now();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+      if (pushCloud && state.cloudUrl && state.cloudKey) {
+        syncToCloud();
+      }
+    }
+
+    function t(key) { return I18N[state.lang][key]; }
+
+    function parseMin(hhmm) {
+      const [h, m] = (hhmm || '22:00').split(':').map(Number);
+      return ((h || 0) * 60 + (m || 0)) % 1440;
+    }
+
+    function fmtTime(totalMin) {
+      const m = ((totalMin % 1440) + 1440) % 1440;
+      const h24 = Math.floor(m / 60);
+      const mins = m % 60;
+      const ampm = h24 >= 12 ? 'PM' : 'AM';
+      const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+      return `${String(h12).padStart(2, '0')}:${String(mins).padStart(2, '0')} ${ampm}`;
+    }
+
+    function fmtShortHour(totalMin) {
+      const m = ((totalMin % 1440) + 1440) % 1440;
+      const h24 = Math.floor(m / 60);
+      const mins = m % 60;
+      const ampm = h24 >= 12 ? 'PM' : 'AM';
+      const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+      return mins === 0 ? `${h12}${ampm}` : `${h12}:${String(mins).padStart(2, '0')}${ampm}`;
+    }
+
+    function computeSchedule(dayObj) {
+      const sleepMin = parseMin(dayObj.sleepTime);
+      const wakeMin = (sleepMin + Math.round(dayObj.sleepHours * 60)) % 1440;
+      const peakStart = wakeMin + 60;
+      const peakEnd = wakeMin + 240;
+
+      let cursor = wakeMin;
+      const computed = dayObj.blocks.map((b) => {
+        const start = cursor + (b.gap || 0);
+        const end = start + (b.dur || 60);
+        cursor = end;
+        const isPeak = (b.cat === 'study' || b.cat === 'course') && (start < peakEnd && end > peakStart);
+        return { ...b, startMin: start, endMin: end, isPeak };
+      });
+      return { wakeMin, peakStart, peakEnd, blocks: computed };
+    }
+
+    function calcDayStudyMinutes(dayObj) {
+      const blockMin = dayObj.blocks
+        .filter((b) => b.done && (b.cat === 'study' || b.cat === 'course'))
+        .reduce((acc, b) => acc + (b.dur || 0), 0);
+      return blockMin + (dayObj.loggedStudyMin || 0);
+    }
+
+    function calcStreak() {
+      const idx = DAY_KEYS.indexOf(state.selectedDay);
+      let streak = 0;
+      for (let i = 0; i < 7; i++) {
+        const d = state.days[DAY_KEYS[(idx - i + 7) % 7]];
+        const doneHabits = Object.values(d.habits).filter(Boolean).length;
+        if (doneHabits >= 2) streak++;
+        else break;
+      }
+      return streak;
+    }
+
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.14, ctx.currentTime + i * 0.16 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.55);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.16);
+          osc.stop(ctx.currentTime + i * 0.16 + 0.6);
+        });
+      } catch {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    }
+
+    function render() {
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('brandTitle').textContent = t('brand');
+      document.getElementById('langBtn').textContent = state.lang === 'ar' ? 'EN' : 'AR';
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (typeof I18N[state.lang][key] === 'string') {
+          el.textContent = I18N[state.lang][key];
+        }
+      });
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const target = new Date(state.examDate + 'T00:00:00');
+      const diffDays = Math.ceil((target - today) / 86400000);
+      document.getElementById('examCountdownText').textContent = t('daysLeft')(diffDays);
+
+      document.getElementById('notifyBtn').classList.toggle('active', !!state.notifications);
+
+      const day = state.days[state.selectedDay];
+      const sched = computeSchedule(day);
+
+      document.getElementById('sleepInput').value = day.sleepTime;
+      document.getElementById('wakeDisplay').textContent = fmtTime(sched.wakeMin);
+      document.getElementById('sleepHoursVal').textContent = `${day.sleepHours}h`;
+      document.getElementById('peakWindowLbl').textContent =
+        `${t('peakShort')}: ${fmtShortHour(sched.peakStart)}–${fmtShortHour(sched.peakEnd)}`;
+
+      document.querySelectorAll('.preset-chip').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.time === day.sleepTime);
+      });
+
+      const studyMin = calcDayStudyMinutes(day);
+      const studyHrs = studyMin / 60;
+      const pct = Math.min(100, Math.round((studyHrs / (state.dailyStudyGoal || 4)) * 100));
+      document.getElementById('studyTotalVal').textContent = `${studyHrs.toFixed(1)}h`;
+      document.getElementById('studyGoalLbl').textContent = `/ ${state.dailyStudyGoal}h (${pct}%)`;
+      document.getElementById('studyProgressBar').style.width = `${pct}%`;
+
+      document.querySelectorAll('.habit-pill').forEach((btn) => {
+        btn.classList.toggle('checked', !!day.habits[btn.dataset.habit]);
+      });
+      document.getElementById('streakBadge').textContent = `${calcStreak()}d`;
+
+      document.getElementById('toggleDayTypeBtn').textContent =
+        day.type === 'uni' ? t('uniDay') : t('freeDay');
+
+      const strip = document.getElementById('daysStrip');
+      strip.innerHTML = '';
+      DAY_KEYS.forEach((k) => {
+        const dObj = state.days[k];
+        const btn = document.createElement('button');
+        btn.className = 'day-btn' + (k === state.selectedDay ? ' active' : '');
+        btn.innerHTML = `<span>${t('daysShort')[k]}</span><span class="day-type-dot ${dObj.type === 'free' ? 'free' : ''}"></span>`;
+        btn.onclick = () => {
+          state.selectedDay = k;
+          saveState(false);
+          render();
+        };
+        strip.appendChild(btn);
+      });
+
+      document.getElementById('scheduleView').classList.toggle('hidden', activeView !== 'schedule');
+      document.getElementById('statsView').classList.toggle('hidden', activeView !== 'stats');
+      document.querySelectorAll('.seg-tab').forEach((tb) => {
+        tb.classList.toggle('active', tb.dataset.view === activeView);
+      });
+
+      const doneCount = sched.blocks.filter((b) => b.done).length;
+      document.getElementById('currentDayHeading').textContent = t('days')[state.selectedDay];
+      document.getElementById('currentDaySummary').textContent = t('blocksCount')(doneCount, sched.blocks.length);
+
+      const list = document.getElementById('blocksList');
+      list.innerHTML = '';
+      sched.blocks.forEach((b) => {
+        const card = document.createElement('div');
+        card.className = 'block-card' + (b.done ? ' done' : '');
+        card.dataset.cat = b.cat;
+
+        const durH = (b.dur / 60);
+        const durText = Number.isInteger(durH) ? `${durH}h` : `${b.dur}m`;
+
+        card.innerHTML = `
+          <div class="block-top">
+            <div class="block-left">
+              <button class="check-btn" aria-label="Done">
+                ${b.done ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+              </button>
+              <span class="cat-tag">${t('cats')[b.cat]}</span>
+              ${b.isPeak ? `<span class="peak-tag">${t('peakBadge')}</span>` : ''}
+            </div>
+            <div class="block-right">
+              <span class="dur-label">${durText}</span>
+              <span class="time-range">${fmtTime(b.startMin)} - ${fmtTime(b.endMin)}</span>
+              <button class="icon-btn play-focus" title="Focus Mode">
+                <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              </button>
+              <button class="icon-btn edit-blk" title="Edit">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </button>
+            </div>
+          </div>
+          <input class="goal-input" type="text" placeholder="${t('goalPlaceholder')}" value="${escapeHtml(b.goal || '')}" />
+        `;
+
+        card.querySelector('.check-btn').onclick = () => {
+          const real = day.blocks.find((x) => x.id === b.id);
+          if (real) real.done = !real.done;
+          saveState();
+          render();
+        };
+
+        card.querySelector('.goal-input').addEventListener('change', (e) => {
+          const real = day.blocks.find((x) => x.id === b.id);
+          if (real) {
+            real.goal = e.target.value;
+            saveState();
+          }
+        });
+
+        card.querySelector('.play-focus').onclick = () => openFocusMode(b);
+        card.querySelector('.edit-blk').onclick = () => openBlockModal(b);
+
+        list.appendChild(card);
+      });
+
+      if (activeView === 'stats') renderStats();
+    }
+
+    function renderStats() {
+      let totalStudyMin = 0;
+      let totalHabits = 0;
+      let totalSleep = 0;
+      const perDayHours = [];
+
+      DAY_KEYS.forEach((k) => {
+        const d = state.days[k];
+        const m = calcDayStudyMinutes(d);
+        totalStudyMin += m;
+        perDayHours.push({ k, hrs: m / 60 });
+        totalHabits += Object.values(d.habits).filter(Boolean).length;
+        totalSleep += d.sleepHours || 8;
+      });
+
+      document.getElementById('statWeeklyStudy').textContent = `${(totalStudyMin / 60).toFixed(1)}h`;
+      document.getElementById('statHabitRate').textContent = `${Math.round((totalHabits / 21) * 100)}%`;
+      document.getElementById('statAvgSleep').textContent = `${(totalSleep / 7).toFixed(1)}h`;
+
+      const maxH = Math.max(state.dailyStudyGoal || 4, ...perDayHours.map((x) => x.hrs), 1);
+      const chart = document.getElementById('weeklyChart');
+      chart.innerHTML = '';
+      perDayHours.forEach(({ k, hrs }) => {
+        const pct = Math.round((hrs / maxH) * 100);
+        const col = document.createElement('div');
+        col.className = 'bar-col';
+        col.innerHTML = `
+          <span class="bar-val">${hrs.toFixed(1)}</span>
+          <div class="bar-fill-wrap"><div class="bar-fill" style="height:${Math.max(pct, hrs > 0 ? 6 : 0)}%"></div></div>
+          <span class="bar-lbl">${t('daysShort')[k]}</span>
+        `;
+        chart.appendChild(col);
+      });
+    }
+
+    function openBlockModal(block = null) {
+      editingBlockId = block ? block.id : null;
+      document.getElementById('blockModalTitle').textContent = block ? t('editBlockTitle') : t('addBlockTitle');
+      document.getElementById('editCat').value = block ? block.cat : 'study';
+      document.getElementById('editDuration').value = block ? block.dur : 90;
+      document.getElementById('editGap').value = block ? block.gap : 30;
+      document.getElementById('editGoal').value = block ? (block.goal || '') : '';
+      document.getElementById('deleteBlockBtn').classList.toggle('hidden', !block);
+      document.getElementById('blockModal').classList.add('open');
+    }
+
+    function closeBlockModal() {
+      document.getElementById('blockModal').classList.remove('open');
+    }
+
+    function openFocusMode(block) {
+      focusBlock = block;
+      focusElapsedThisSession = 0;
+      setFocusDuration(50 * 60);
+      document.getElementById('focusCatTag').textContent = t('cats')[block.cat];
+      document.getElementById('focusGoalDisplay').textContent = block.goal || t('days')[state.selectedDay];
+      document.getElementById('focusOverlay').classList.add('open');
+    }
+
+    function setFocusDuration(sec) {
+      clearInterval(focusInterval);
+      focusInterval = null;
+      focusTotalSec = sec;
+      focusLeftSec = sec;
+      updateFocusDisplay();
+      document.getElementById('focusToggleBtn').textContent = t('start');
+    }
+
+    function updateFocusDisplay() {
+      const m = Math.floor(focusLeftSec / 60);
+      const s = focusLeftSec % 60;
+      document.getElementById('focusTimerDisplay').textContent =
+        `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function logFocusMinutes() {
+      const mins = Math.floor(focusElapsedThisSession / 60);
+      if (mins > 0 && focusBlock && (focusBlock.cat === 'study' || focusBlock.cat === 'course')) {
+        state.days[state.selectedDay].loggedStudyMin = (state.days[state.selectedDay].loggedStudyMin || 0) + mins;
+        focusElapsedThisSession = 0;
+        saveState();
+        render();
+        showToast(t('studyLogged')(mins));
+      }
+    }
+
+    function getCloudEndpoint() {
+      const base = (state.cloudUrl || '').trim().replace(/\/+$/, '');
+      const key = (state.cloudKey || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+      if (!base || !key) return null;
+      return `${base}/jadwali/${key}.json`;
+    }
+
+    function setSyncStatus(status) {
+      document.getElementById('syncDot').className = 'sync-dot ' + status;
+    }
+
+    async function syncToCloud() {
+      const url = getCloudEndpoint();
+      if (!url) return;
+      setSyncStatus('syncing');
+      try {
+        const res = await fetch(url, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state)
+        });
+        setSyncStatus(res.ok ? 'synced' : 'error');
+      } catch {
+        setSyncStatus('error');
+      }
+    }
+
+    async function pullFromCloud(silent = false) {
+      const url = getCloudEndpoint();
+      if (!url) return;
+      setSyncStatus('syncing');
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error();
+        const remote = await res.json();
+        if (remote && remote.days && (!state.updatedAt || remote.updatedAt > state.updatedAt || !silent)) {
+          state = { ...defaultState(), ...remote, cloudUrl: state.cloudUrl, cloudKey: state.cloudKey };
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+          render();
+          if (!silent) showToast(t('savedToast'));
+        }
+        setSyncStatus('synced');
+      } catch {
+        setSyncStatus('error');
+      }
+    }
+
+    setInterval(() => {
+      if (!state.notifications || !('Notification' in window) || Notification.permission !== 'granted') return;
+      const todayKey = getTodayKey();
+      const day = state.days[todayKey];
+      const sched = computeSchedule(day);
+      const now = new Date();
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+
+      sched.blocks.forEach((b) => {
+        const triggerMin = ((b.startMin - 5) % 1440 + 1440) % 1440;
+        const nKey = `${todayKey}-${b.id}-${now.toDateString()}`;
+        if (nowMin === triggerMin && !notifiedBlocks.has(nKey)) {
+          notifiedBlocks.add(nKey);
+          new Notification(t('brand'), {
+            body: `${t('cats')[b.cat]} (${fmtTime(b.startMin)})${b.goal ? ' — ' + b.goal : ''}`,
+            icon: './icon-192.png'
+          });
+        }
+      });
+    }, 30000);
+
+    document.getElementById('langBtn').onclick = () => {
+      state.lang = state.lang === 'ar' ? 'en' : 'ar';
+      saveState();
+      render();
+    };
+
+    document.getElementById('sleepInput').addEventListener('change', (e) => {
+      state.days[state.selectedDay].sleepTime = e.target.value || '22:00';
+      saveState();
+      render();
+    });
+
+    document.querySelectorAll('.preset-chip').forEach((btn) => {
+      btn.onclick = () => {
+        state.days[state.selectedDay].sleepTime = btn.dataset.time;
+        saveState();
+        render();
+      };
+    });
+
+    document.getElementById('sleepMinus').onclick = () => {
+      const d = state.days[state.selectedDay];
+      d.sleepHours = Math.max(5, +(d.sleepHours - 0.5).toFixed(1));
+      saveState();
+      render();
+    };
+    document.getElementById('sleepPlus').onclick = () => {
+      const d = state.days[state.selectedDay];
+      d.sleepHours = Math.min(11, +(d.sleepHours + 0.5).toFixed(1));
+      saveState();
+      render();
+    };
+
+    document.getElementById('editGoalBtn').onclick = () => {
+      const v = prompt(t('goalPrompt'), state.dailyStudyGoal);
+      const n = parseFloat(v);
+      if (!isNaN(n) && n > 0 && n <= 16) {
+        state.dailyStudyGoal = n;
+        saveState();
+        render();
+      }
+    };
+
+    function renderSw() {
+      const h = Math.floor(swSeconds / 3600);
+      const m = Math.floor((swSeconds % 3600) / 60);
+      const s = swSeconds % 60;
+      document.getElementById('freeSwTime').textContent =
+        `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    document.getElementById('freeSwToggle').onclick = () => {
+      const btn = document.getElementById('freeSwToggle');
+      const saveBtn = document.getElementById('freeSwSave');
+      if (swTimer) {
+        clearInterval(swTimer);
+        swTimer = null;
+        btn.textContent = t('resume');
+      } else {
+        swTimer = setInterval(() => {
+          swSeconds++;
+          renderSw();
+        }, 1000);
+        btn.textContent = t('pause');
+        saveBtn.classList.remove('hidden');
+      }
+    };
+
+    document.getElementById('freeSwSave').onclick = () => {
+      clearInterval(swTimer);
+      swTimer = null;
+      const mins = Math.max(1, Math.round(swSeconds / 60));
+      if (swSeconds >= 10) {
+        state.days[state.selectedDay].loggedStudyMin = (state.days[state.selectedDay].loggedStudyMin || 0) + mins;
+        saveState();
+        render();
+        showToast(t('studyLogged')(mins));
+      }
+      swSeconds = 0;
+      renderSw();
+      document.getElementById('freeSwToggle').textContent = t('startStudy');
+      document.getElementById('freeSwSave').classList.add('hidden');
+    };
+
+    document.querySelectorAll('.habit-pill').forEach((btn) => {
+      btn.onclick = () => {
+        const h = btn.dataset.habit;
+        const d = state.days[state.selectedDay];
+        d.habits[h] = !d.habits[h];
+        saveState();
+        render();
+      };
+    });
+
+    document.querySelectorAll('.seg-tab').forEach((tb) => {
+      tb.onclick = () => {
+        activeView = tb.dataset.view;
+        render();
+      };
+    });
+
+    document.getElementById('toggleDayTypeBtn').onclick = () => {
+      const d = state.days[state.selectedDay];
+      d.type = d.type === 'uni' ? 'free' : 'uni';
+      d.blocks = makeTemplate(d.type);
+      saveState();
+      render();
+    };
+
+    document.getElementById('resetDayBtn').onclick = () => {
+      const d = state.days[state.selectedDay];
+      d.blocks = makeTemplate(d.type);
+      saveState();
+      render();
+      showToast(t('savedToast'));
+    };
+
+    document.getElementById('addBlockBtn').onclick = () => openBlockModal(null);
+    document.getElementById('closeBlockModal').onclick = closeBlockModal;
+    document.getElementById('cancelBlockBtn').onclick = closeBlockModal;
+
+    document.getElementById('saveBlockBtn').onclick = () => {
+      const d = state.days[state.selectedDay];
+      const cat = document.getElementById('editCat').value;
+      const dur = Math.max(15, parseInt(document.getElementById('editDuration').value, 10) || 60);
+      const gap = Math.max(0, parseInt(document.getElementById('editGap').value, 10) || 0);
+      const goal = document.getElementById('editGoal').value.trim();
+
+      if (editingBlockId) {
+        const blk = d.blocks.find((x) => x.id === editingBlockId);
+        if (blk) Object.assign(blk, { cat, dur, gap, goal });
+      } else {
+        d.blocks.push({ id: uid(), cat, dur, gap, goal, done: false });
+      }
+      saveState();
+      closeBlockModal();
+      render();
+    };
+
+    document.getElementById('deleteBlockBtn').onclick = () => {
+      const d = state.days[state.selectedDay];
+      d.blocks = d.blocks.filter((x) => x.id !== editingBlockId);
+      saveState();
+      closeBlockModal();
+      render();
+    };
+
+    document.querySelectorAll('[data-fmode]').forEach((btn) => {
+      btn.onclick = () => setFocusDuration(parseInt(btn.dataset.fmode, 10) * 60);
+    });
+    document.getElementById('focusFullBlockBtn').onclick = () => {
+      if (focusBlock) setFocusDuration((focusBlock.dur || 60) * 60);
+    };
+    document.getElementById('focusToggleBtn').onclick = () => {
+      if (focusInterval) {
+        clearInterval(focusInterval);
+        focusInterval = null;
+        document.getElementById('focusToggleBtn').textContent = t('resume');
+      } else {
+        focusInterval = setInterval(() => {
+          if (focusLeftSec > 0) {
+            focusLeftSec--;
+            focusElapsedThisSession++;
+            updateFocusDisplay();
+          } else {
+            clearInterval(focusInterval);
+            focusInterval = null;
+            playChime();
+            logFocusMinutes();
+            document.getElementById('focusToggleBtn').textContent = t('start');
+          }
+        }, 1000);
+        document.getElementById('focusToggleBtn').textContent = t('pause');
+      }
+    };
+    document.getElementById('focusResetBtn').onclick = () => setFocusDuration(focusTotalSec);
+    document.getElementById('focusExitBtn').onclick = () => {
+      clearInterval(focusInterval);
+      focusInterval = null;
+      logFocusMinutes();
+      document.getElementById('focusOverlay').classList.remove('open');
+    };
+
+    function openSyncModal() {
+      document.getElementById('cloudUrlInput').value = state.cloudUrl || '';
+      document.getElementById('cloudKeyInput').value = state.cloudKey || '';
+      document.getElementById('examDateInput').value = state.examDate || '2026-12-26';
+      document.getElementById('syncModal').classList.add('open');
+    }
+    document.getElementById('syncBtn').onclick = openSyncModal;
+    document.getElementById('examBtn').onclick = openSyncModal;
+    document.getElementById('closeSyncModal').onclick = () =>
+      document.getElementById('syncModal').classList.remove('open');
+
+    document.getElementById('examDateInput').addEventListener('change', (e) => {
+      if (e.target.value) {
+        state.examDate = e.target.value;
+        saveState();
+        render();
+      }
+    });
+
+    document.getElementById('saveCloudBtn').onclick = () => {
+      state.cloudUrl = document.getElementById('cloudUrlInput').value.trim();
+      state.cloudKey = document.getElementById('cloudKeyInput').value.trim();
+      saveState(true);
+      showToast(t('savedToast'));
+    };
+    document.getElementById('pullCloudBtn').onclick = () => pullFromCloud(false);
+
+    document.getElementById('exportJsonBtn').onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'jadwali-backup.json';
+      a.click();
+    };
+    document.getElementById('importJsonBtn').onclick = () => document.getElementById('importFileInput').click();
+    document.getElementById('importFileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          if (imported && imported.days) {
+            state = { ...defaultState(), ...imported };
+            saveState();
+            render();
+            showToast(t('savedToast'));
+          }
+        } catch {}
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('notifyBtn').onclick = async () => {
+      if (!('Notification' in window)) return;
+      if (state.notifications) {
+        state.notifications = false;
+        saveState(false);
+        render();
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      if (perm === 'granted') {
+        state.notifications = true;
+        saveState(false);
+        render();
+        showToast(t('notifyOn'));
+      } else {
+        showToast(t('notifyDenied'));
+      }
+    };
+
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installPwaBtn').classList.remove('hidden');
+    });
+
+    document.getElementById('installPwaBtn').onclick = async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('installPwaBtn').classList.add('hidden');
+    };
+
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    render();
+    if (state.cloudUrl && state.cloudKey) pullFromCloud(true);
+  </script>
+</body>
+</html>
